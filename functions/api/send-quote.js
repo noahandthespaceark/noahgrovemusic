@@ -1,5 +1,6 @@
 import {estimate,sameSite,text,limited} from './_quote.js';
 import {quoteMailConfig,sendQuoteMail,validEmail} from './_quote-mail.js';
+import {buildQuoteEmail} from './_quote-template.js';
 import {captureQuoteLead} from './_quote-leads.js';
 export async function onRequestPost(context) {
   try {
@@ -48,16 +49,16 @@ export async function onRequestPost(context) {
     Object.assign(body,pricing);
 
     const adminSubject = `New Quote Request${
-      body.venueName ? ` – ${body.venueName}` : ""
-    }${body.eventDate ? ` – ${body.eventDate}` : ""}`;
+      body.venueName ? ` · ${body.venueName}` : ""
+    }${body.eventDate ? ` · ${body.eventDate}` : ""}`;
 
     const customerSubject = "Your Noah Grove Music quote request";
 
-    const adminHtml = buildAdminHtml(body);
-    const customerHtml = buildCustomerHtml(body);
+    const adminHtml = buildQuoteEmail(body,'owner').html;
+    const customerHtml = buildQuoteEmail(body,'customer').html;
 
-    const adminText = buildAdminText(body);
-    const customerText = buildCustomerText(body);
+    const adminText = buildQuoteEmail(body,'owner').text;
+    const customerText = buildQuoteEmail(body,'customer').text;
 
     // Email to Noah
     const adminRes = await sendQuoteMail(mail,{
@@ -123,45 +124,6 @@ function json(data, status = 200) {
   });
 }
 
-function esc(value) {
-  return String(value || "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function money(value) {
-  if(value===null)return 'Pending confirmation';
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0
-  }).format(Number(value || 0));
-}
-
-function totalLabel(data){return data.total===null?'Subtotal — travel not included':'Estimated Total';}
-function totalMoney(data){return money(data.total??data.subtotal);}
-
-function row(label, value) {
-  return `
-    <tr>
-      <td style="padding:10px 12px;border-bottom:1px solid #e9e9e9;font-weight:600;width:220px;vertical-align:top;">
-        ${esc(label)}
-      </td>
-      <td style="padding:10px 12px;border-bottom:1px solid #e9e9e9;">
-        ${esc(value)}
-      </td>
-    </tr>
-  `;
-}
-
-function moneyRow(label, value, show = true) {
-  if (!show) return "";
-  return row(label, money(value));
-}
-
 async function addToGigDashboardPossibleClients(data, env) {
   const possibleClient = {
     estimateId:data.reference,
@@ -194,163 +156,4 @@ async function addToGigDashboardPossibleClients(data, env) {
   };
 
   return captureQuoteLead(possibleClient,env);
-}
-
-function buildAdminHtml(data) {
-  return `
-  <div style="font-family:Arial,sans-serif;color:#111;line-height:1.5;max-width:760px;margin:0 auto;">
-    <h2 style="margin:0 0 16px;">New Quote Request</h2>
-    <p style="color:#666;">Noah Grove Music · Reference ${esc(data.reference)}</p>
-
-    <div style="background:#f7f7f7;border:1px solid #e8e8e8;border-radius:12px;padding:16px;margin-bottom:18px;">
-      <div style="font-size:13px;color:#666;margin-bottom:6px;">${totalLabel(data)}</div>
-      <div style="font-size:32px;font-weight:700;">${totalMoney(data)}</div>
-    </div>
-
-    <h3 style="margin:24px 0 10px;">Contact Info</h3>
-    <table style="width:100%;border-collapse:collapse;border:1px solid #e9e9e9;border-radius:10px;overflow:hidden;">
-      ${row("Name", data.fullName || "Not provided")}
-      ${row("Email", data.email || "Not provided")}
-      ${row("Phone", data.phone || "Not provided")}
-    </table>
-
-    <h3 style="margin:24px 0 10px;">Event Details</h3>
-    <table style="width:100%;border-collapse:collapse;border:1px solid #e9e9e9;border-radius:10px;overflow:hidden;">
-      ${row("Venue Name", data.venueName || "Not provided")}
-      ${row("Venue Address", data.destination || "Not provided")}
-      ${row("Event Date", data.eventDateFormatted || "Not provided")}
-      ${row("Start Time", data.startTimeFormatted || "Not provided")}
-      ${row("Live Music Hours", String(data.hours || "Not provided"))}
-      ${row("New Songs Requested", String(data.songCount ?? 0))}
-      ${row("Setup Locations", String(data.setups ?? 1))}
-      ${row("Travel Details", data.travelMeta || "Not provided")}
-    </table>
-
-    <h3 style="margin:24px 0 10px;">Estimate Breakdown</h3>
-    <table style="width:100%;border-collapse:collapse;border:1px solid #e9e9e9;border-radius:10px;overflow:hidden;">
-      ${moneyRow("Performance", data.performance)}
-      ${moneyRow("New Songs", data.songs, Number(data.songs) > 0)}
-      ${moneyRow("Additional Setups", data.setupsCost, Number(data.setupsCost) > 0)}
-      ${moneyRow("Travel", data.travel, true)}
-      ${row(totalLabel(data), totalMoney(data))}
-    </table>
-
-    ${
-      data.notes
-        ? `
-      <h3 style="margin:24px 0 10px;">Event Details</h3>
-      <div style="border:1px solid #e9e9e9;border-radius:10px;padding:14px;background:#fcfcfc;white-space:pre-wrap;">${esc(data.notes)}</div>
-    `
-        : ""
-    }
-  </div>
-  `;
-}
-
-function buildCustomerHtml(data) {
-  return `
-  <div style="font-family:Arial,sans-serif;color:#111;line-height:1.5;max-width:760px;margin:0 auto;">
-    <h2 style="margin:0 0 12px;">Thanks for your quote request</h2>
-    <p style="color:#666;">Noah Grove Music · Reference ${esc(data.reference)}</p>
-    <p style="margin:0 0 18px;">Hi ${esc(data.fullName || "")}, I received your request and will follow up with you soon.</p>
-
-    <div style="background:#f7f7f7;border:1px solid #e8e8e8;border-radius:12px;padding:16px;margin-bottom:18px;">
-      <div style="font-size:13px;color:#666;margin-bottom:6px;">${totalLabel(data)}</div>
-      <div style="font-size:32px;font-weight:700;">${totalMoney(data)}</div>
-      <p>${esc(data.travelMeta)}</p>
-      <div style="font-size:12px;color:#666;margin-top:8px;">
-        This is an estimate, not a confirmed booking or reservation. Availability and final pricing must be confirmed with Noah.
-      </div>
-    </div>
-
-    <h3 style="margin:24px 0 10px;">Estimate Breakdown</h3>
-    <table style="width:100%;border-collapse:collapse;border:1px solid #e9e9e9;">
-      ${moneyRow('Performance',data.performance)}
-      ${moneyRow('New Songs',data.songs)}
-      ${moneyRow('Additional Setups',data.setupsCost)}
-      ${moneyRow('Travel',data.travel)}
-      ${row(totalLabel(data),totalMoney(data))}
-    </table>
-    <h3 style="margin:24px 0 10px;">Your Submitted Details</h3>
-    <table style="width:100%;border-collapse:collapse;border:1px solid #e9e9e9;border-radius:10px;overflow:hidden;">
-      ${row("Venue Name", data.venueName || "Not provided")}
-      ${row("Venue Address", data.destination || "Not provided")}
-      ${row("Event Date", data.eventDateFormatted || "Not provided")}
-      ${row("Start Time", data.startTimeFormatted || "Not provided")}
-      ${row("Live Music Hours", String(data.hours || "Not provided"))}
-      ${row("New Songs Requested", String(data.songCount ?? 0))}
-      ${row("Setup Locations", String(data.setups ?? 1))}
-    </table>
-
-    ${
-      data.notes
-        ? `
-      <h3 style="margin:24px 0 10px;">Event Details</h3>
-      <div style="border:1px solid #e9e9e9;border-radius:10px;padding:14px;background:#fcfcfc;white-space:pre-wrap;">${esc(data.notes)}</div>
-    `
-        : ""
-    }
-
-    <p style="margin-top:24px;">Reply to this email or contact Noah at ${esc(data.bookingEmail || "noah@noahgrove.com")}.</p>
-  </div>
-  `;
-}
-
-function buildAdminText(data) {
-  return [
-    "NEW QUOTE REQUEST",
-    `Reference: ${data.reference}`,
-    "",
-    `${totalLabel(data)}: ${totalMoney(data)}`,
-    "",
-    "CONTACT INFO",
-    `Name: ${data.fullName || "Not provided"}`,
-    `Email: ${data.email || "Not provided"}`,
-    `Phone: ${data.phone || "Not provided"}`,
-    "",
-    "EVENT DETAILS",
-    `Venue Name: ${data.venueName || "Not provided"}`,
-    `Venue Address: ${data.destination || "Not provided"}`,
-    `Event Date: ${data.eventDateFormatted || "Not provided"}`,
-    `Start Time: ${data.startTimeFormatted || "Not provided"}`,
-    `Live Music Hours: ${data.hours || "Not provided"}`,
-    `New Songs Requested: ${data.songCount ?? 0}`,
-    `Setup Locations: ${data.setups ?? 1}`,
-    `Travel Details: ${data.travelMeta || "Not provided"}`,
-    "",
-    "ESTIMATE BREAKDOWN",
-    `Performance: ${money(data.performance)}`,
-    ...(Number(data.songs) > 0 ? [`New Songs: ${money(data.songs)}`] : []),
-    ...(Number(data.setupsCost) > 0 ? [`Additional Setups: ${money(data.setupsCost)}`] : []),
-    `Travel: ${money(data.travel)}`,
-    `${totalLabel(data)}: ${totalMoney(data)}`,
-    data.travelMeta,
-    ...(data.notes ? ["", "EVENT DETAILS", data.notes] : [])
-  ].join("\n");
-}
-
-function buildCustomerText(data) {
-  return [
-    `Hi ${data.fullName || ""},`,
-    "",
-    "Thanks for your quote request. I received it and will follow up with you soon.",
-    `Reference: ${data.reference}`,
-    "",
-    `${totalLabel(data)}: ${totalMoney(data)}`,
-    data.travelMeta,
-    "",
-    `Performance: ${money(data.performance)}`,
-    `New Songs: ${money(data.songs)}`,
-    `Additional Setups: ${money(data.setupsCost)}`,
-    `Travel: ${money(data.travel)}`,
-    `Venue: ${data.venueName || 'Not provided'}`,
-    `Address: ${data.destination || 'Not provided'}`,
-    `Date: ${data.eventDateFormatted}`,
-    `Start: ${data.startTimeFormatted}`,
-    `Hours: ${data.hours}; new songs requested: ${data.songCount}; setup locations: ${data.setups}`,
-    ...(data.notes?['',data.notes]:[]),
-    '',
-    'This is an estimate, not a confirmed booking or reservation. Availability and final pricing must be confirmed with Noah.',
-    `Reply to this email or contact ${data.bookingEmail}.`
-  ].join("\n");
 }

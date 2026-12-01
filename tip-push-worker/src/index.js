@@ -11,14 +11,13 @@ export class TipPushRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.sockets = new Set();
   }
 
   async fetch(request) {
     const url = new URL(request.url);
 
     if (url.pathname === '/' || url.pathname === '/health') {
-      return json({ ok: true, service: 'noah-tip-push' });
+      return json({ ok: true, service: 'noah-tip-push', version: 'hibernation-1' });
     }
 
     if (url.pathname === '/stream') {
@@ -32,22 +31,14 @@ export class TipPushRoom {
       const client = pair[0];
       const server = pair[1];
 
-      server.accept();
-      this.sockets.add(server);
+      // Runtime-managed sockets survive hibernation without keeping compute awake.
+      this.state.acceptWebSocket(server);
 
       server.send(JSON.stringify({
         type: 'hello',
         ok: true,
         connectedAt: new Date().toISOString()
       }));
-
-      server.addEventListener('close', () => this.sockets.delete(server));
-      server.addEventListener('error', () => this.sockets.delete(server));
-      server.addEventListener('message', event => {
-        if (String(event.data || '').toLowerCase() === 'ping') {
-          try { server.send(JSON.stringify({ type: 'pong', at: Date.now() })); } catch (_) {}
-        }
-      });
 
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -67,12 +58,12 @@ export class TipPushRoom {
       });
 
       let sent = 0;
-      for (const socket of [...this.sockets]) {
+      for (const socket of this.state.getWebSockets()) {
         try {
           socket.send(message);
           sent++;
         } catch (_) {
-          this.sockets.delete(socket);
+          try { socket.close(1011, 'Send failed'); } catch (_) {}
         }
       }
 
@@ -81,6 +72,21 @@ export class TipPushRoom {
 
     return json({ ok: false, error: 'Not found.' }, 404);
   }
+
+  webSocketMessage(socket, message) {
+    if (String(message || '').toLowerCase() === 'ping') {
+      socket.send(JSON.stringify({ type: 'pong', at: Date.now() }));
+    }
+  }
+
+  webSocketClose(socket, code, reason) {
+    try {
+      if (code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code)) socket.close(code, reason);
+      else socket.close();
+    } catch (_) {}
+  }
+
+  webSocketError(socket) { try { socket.close(1011, 'Socket error'); } catch (_) {} }
 
   authorize(request) {
     if (!this.env.TIP_LISTENER_SECRET) return { ok: false, status: 500, error: 'Missing TIP_LISTENER_SECRET.' };

@@ -1,6 +1,6 @@
 // Shared by the calculator and server; customer-supplied totals are never authoritative.
 export const PRICING = Object.freeze({
-  baseByHours: Object.freeze({1:400,2:600,3:800,4:1000,5:1250}),
+  baseByHours: Object.freeze({1:400,2:550,3:700,4:900,5:1100}),
   perSong:25,freeSongs:1,extraSetup:100,travelPerMile:2,roundTrip:false
 });
 export function coreCosts({hours=2,songCount=0,setups=1}={}) {

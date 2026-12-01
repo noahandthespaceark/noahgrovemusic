@@ -69,7 +69,7 @@ test('both emails have matching breakdowns, readable dates, correct replies and 
     assert.equal(calls.length,4);assert.equal(calls[0].body.reply_to,'person@example.test');assert.equal(calls[1].body.reply_to,'owner@example.test');
     assert.equal(calls[0].options.headers['Idempotency-Key'],calls[2].options.headers['Idempotency-Key']);
     assert.notEqual(calls[0].options.headers['Idempotency-Key'],calls[1].options.headers['Idempotency-Key']);
-    for(const call of calls){assert.match(call.body.text,/November 22, 2026/);assert.match(call.body.text,/5:30 PM/);assert.match(call.body.text,/\$750/);assert.match(call.body.text,/Reference: NQ-/);assert.match(call.body.html,/&lt;private notes&gt;/);}
+    for(const call of calls){assert.match(call.body.text,/November 22, 2026/);assert.match(call.body.text,/5:30 PM/);assert.match(call.body.text,/\$700/);assert.match(call.body.text,/Reference: NQ-/);assert.match(call.body.html,/&lt;private notes&gt;/);}
     assert.match(calls[1].body.text,/not a confirmed booking/);
   });
 });
