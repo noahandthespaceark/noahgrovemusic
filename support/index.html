@@ -457,7 +457,7 @@
         <div class="connect-card">
           <h3>Email Newsletter</h3>
           <p>Behind the scenes updates, new songs, and exclusive content.</p>
-          <button class="btn tiny" type="button" data-open-newsletter>Join the List</button>
+          <a class="btn tiny" href="/#newsletter">Join the List</a>
         </div>
         <div class="connect-card socials">
           <h3>Follow Along</h3>
@@ -630,41 +630,9 @@
     </div>
   </div>
 
-  <div class="modal" id="newsletter-modal" aria-hidden="true" role="dialog" aria-label="Newsletter signup">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <h2>Join the Newsletter</h2>
-        <button class="close" type="button" data-close-newsletter aria-label="Close newsletter">×</button>
-      </div>
-      <iframe
-        class="newsletter-iframe"
-        src="https://dbca144f.sibforms.com/serve/MUIFAPkVcGQN4qy9vfVklwNjXUX1YWp68kTd-XhOLjPdyHSmjC1HDVpLevWuUJUc41jL2DGBEoYFOjstkhAZ8V8PZ_uQ76uWxTlbnJPV3OIyFEEn5EbJqG3TpYBIeUtr80gktvJPOE_g_jB73kAsP2wQOpbAOPDU-2MI6LKHKx_F9b803ruWrO6NThB66vDD0FN1TVQXtahyGJA8"
-        title="Noah Grove newsletter signup"
-        loading="lazy">
-      </iframe>
-    </div>
-  </div>
-
   <script src="sticky-player.js"></script>
   <script>
-    const modal = document.getElementById('newsletter-modal');
-    const openButtons = document.querySelectorAll('[data-open-newsletter]');
-    const closeButtons = document.querySelectorAll('[data-close-newsletter]');
-
-    function openNewsletter() {
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeNewsletter() {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }
-    openButtons.forEach(button => button.addEventListener('click', openNewsletter));
-    closeButtons.forEach(button => button.addEventListener('click', closeNewsletter));
-    modal.addEventListener('click', event => { if (event.target === modal) closeNewsletter(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeNewsletter(); closePurchase(); } });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closePurchase(); });
 
     const purchaseModal = document.getElementById('purchase-modal');
     const purchaseForm = document.getElementById('purchase-form');

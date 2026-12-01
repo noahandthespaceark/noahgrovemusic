@@ -41,7 +41,7 @@
         <div class="connect-card primary-card">
           <h3>Email Newsletter</h3>
           <p>Best for new songs, show updates, and bigger announcements.</p>
-          <button class="btn" type="button" data-open-newsletter>Join the Newsletter</button>
+          <a class="btn" href="/#newsletter">Join the Newsletter</a>
         </div>
         <div class="connect-card">
           <h3>Text List</h3>
@@ -72,19 +72,6 @@
     </footer>
   </main>
 
-  <div class="modal" id="newsletter-modal" aria-hidden="true" role="dialog" aria-label="Newsletter signup">
-    <div class="modal-panel">
-      <div class="modal-head"><h2>Join the Newsletter</h2><button class="close" type="button" data-close-newsletter aria-label="Close newsletter">×</button></div>
-      <iframe class="newsletter-iframe" src="https://dbca144f.sibforms.com/serve/MUIFAPkVcGQN4qy9vfVklwNjXUX1YWp68kTd-XhOLjPdyHSmjC1HDVpLevWuUJUc41jL2DGBEoYFOjstkhAZ8V8PZ_uQ76uWxTlbnJPV3OIyFEEn5EbJqG3TpYBIeUtr80gktvJPOE_g_jB73kAsP2wQOpbAOPDU-2MI6LKHKx_F9b803ruWrO6NThB66vDD0FN1TVQXtahyGJA8" title="Noah Grove newsletter signup" loading="lazy"></iframe>
-    </div>
-  </div>
-  <script>
-    const modal=document.getElementById('newsletter-modal');
-    document.querySelectorAll('[data-open-newsletter]').forEach(b=>b.addEventListener('click',()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}));
-    document.querySelectorAll('[data-close-newsletter]').forEach(b=>b.addEventListener('click',closeNewsletter));
-    function closeNewsletter(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow=''}
-    modal.addEventListener('click',e=>{if(e.target===modal)closeNewsletter()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNewsletter()});
-  </script>
   <script src="/analytics.js" defer></script>
 </body>
 </html>
