@@ -59,6 +59,45 @@ function cleanEvent(event = {}) {
   };
 }
 
+function normalizedText(value) {
+  return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function bookingTitle(event) {
+  return normalizedText(String(event.title || '').replace(/^.+?\s+@\s+/, '').replace(/\bprivate\b/gi, ''));
+}
+
+function localDay(event) {
+  const start = new Date(event.start);
+  return Number.isFinite(+start)
+    ? new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' }).format(start)
+    : '';
+}
+
+function isImportedBooking(event) {
+  return /^(?:timebrain-)?integration_gig_/i.test(String(event.id || event.uid || ''));
+}
+
+export function collapseImportedPlaceholders(events) {
+  const removed = new Set(), privateMatches = new Set();
+  events.forEach((placeholder, index) => {
+    // Older booking imports used an artificial morning time for an all-day event.
+    // Match only a single timed counterpart, with the same title, venue and local day.
+    if (!placeholder.allDay || !isImportedBooking(placeholder)) return;
+    const title = bookingTitle(placeholder), venue = normalizedText(placeholder.location), day = localDay(placeholder);
+    if (title.split(' ').length < 2 || !venue || !day) return;
+    const matches = events.map((event, i) => ({ event, i })).filter(({event}) =>
+      !event.allDay && !isImportedBooking(event) && bookingTitle(event) === title
+      && normalizedText(event.location) === venue && localDay(event) === day);
+    if (matches.length !== 1) return;
+    removed.add(index);
+    if (isPrivateEvent(placeholder)) privateMatches.add(matches[0].i);
+  });
+  return events.flatMap((event, index) => removed.has(index) ? []
+    : [privateMatches.has(index) ? { ...event, private:true, public:false } : event]);
+}
+
 export async function onRequestGet(context) {
   const gigsUrl = String(context.env?.TIMEBRAIN_GIGS_URL || DEFAULT_TIMEBRAIN_GIGS_URL).trim();
 
@@ -82,7 +121,7 @@ export async function onRequestGet(context) {
     if (data?.ok === false || data?.source !== "timebrain" || !Array.isArray(data?.events)) {
       throw new Error("Invalid TimeBrain gigs feed");
     }
-    const events = data.events
+    const events = collapseImportedPlaceholders(data.events)
       .map(cleanEvent)
       .filter((event) => event.start && !Number.isNaN(new Date(event.start).getTime()))
       .filter((event) => new Date(event.end || event.start).getTime() >= Date.now())
