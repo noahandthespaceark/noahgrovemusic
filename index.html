@@ -1587,11 +1587,13 @@
       #player #player-title { font-size: clamp(16px, 1.45vw, 22px) !important; line-height: 1.05 !important; }
     }
 
-    /* Subtle pavement texture, keeping the familiar three actions. */
-    .top-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
-    .calculator-link { margin:0; background:radial-gradient(ellipse at top, #393a38, #242523); border:1px solid #585b55; border-radius:5px; color:#f0eee6; font-weight:650; letter-spacing:.025em; box-shadow:inset 0 1px 0 #ffffff0d,0 3px 8px #0003; }
-    .calculator-link:hover,.calculator-link:focus-visible { background:#383c35; border-color:#a8b396; box-shadow:0 4px 12px #0004; transform:translateY(-1px); }
+    /* Real stone artwork, with accessible action names and generous tap targets. */
+    .top-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:760px; margin:18px auto 26px; }
+    .calculator-link { display:flex; min-width:0; min-height:54px; padding:0; margin:0; background:none; border:0; border-radius:8px; box-shadow:none; transition:transform .18s ease,filter .18s ease; }
+    .calculator-link img { display:block; width:100%; height:auto; filter:drop-shadow(0 4px 3px #0007); }
+    .calculator-link:hover,.calculator-link:focus-visible { background:none; border:0; box-shadow:none; transform:translateY(-3px) rotate(-.5deg); filter:brightness(1.12); }
     .calculator-link:focus-visible,.quiet-link:focus-visible { outline:2px solid #bddaa3; outline-offset:4px; }
+    @media(max-width:380px) { .top-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; } .calculator-link:last-child { grid-column:1 / -1; width:calc(50% - 4px); justify-self:center; } }
     button.newsletter-link { border:0; padding:0; background:none; color:inherit; font:inherit; text-decoration:inherit; }
     .spaceark-feature { margin:32px 0; }
     .spaceark-feature img { display:block; width:100%; height:auto; max-height:420px; object-fit:cover; object-position:center 62%; border-radius:12px; border:1px solid #ffffff18; }
@@ -1619,7 +1621,7 @@
     .signup-submit { min-height:46px; width:100%; border:1px solid #c4d6b4; border-radius:5px; padding:12px 18px; background:#c4d6b4; color:#152011; font:inherit; font-weight:700; cursor:pointer; }
     .signup-submit:disabled { opacity:.65; cursor:wait; }
     #newsletter-status { min-height:24px; margin-bottom:0; }
-    @media(max-width:480px) { .newsletter-panel { padding:34px 20px 20px; } .spaceark-feature h2 { font-size:21px; } .calculator-link { padding:12px 14px; } }
+    @media(max-width:480px) { .newsletter-panel { padding:34px 20px 20px; } .spaceark-feature h2 { font-size:21px; } }
     @media(prefers-reduced-motion:reduce) { .calculator-link,.newsletter-panel { transition:none; animation:none; } }
 
 .newsletter-link {animation:none !important;}
@@ -1644,9 +1646,9 @@
       <span class="site-title-logo-text" aria-hidden="true">NOAH GROVE MUSIC</span>
     </h1>
     <p class="top-links">
-      <a href="#" id="open-songlist" class="calculator-link">Song List</a>
-      <a href="#" id="open-calculator" class="calculator-link">Estimate</a>
-      <a href="mailto:noah@noahgrove.com?subject=Booking Inquiry" class="calculator-link">Email Me</a>
+      <a href="#" id="open-songlist" class="calculator-link" aria-label="Song List"><img src="/site-assets/stone-song-list.webp" alt="" width="840" height="280" decoding="async"></a>
+      <a href="#" id="open-calculator" class="calculator-link" aria-label="Estimate"><img src="/site-assets/stone-estimate.webp" alt="" width="840" height="280" decoding="async"></a>
+      <a href="mailto:noah@noahgrove.com?subject=Booking Inquiry" class="calculator-link" aria-label="Email Me"><img src="/site-assets/stone-email-me.webp" alt="" width="840" height="286" decoding="async"></a>
     </p>
     <p class="hero-copy" id="book-live-music">
       Live music for weddings, private parties and corporate events in <strong>Charleston, SC</strong>. From <strong>solo acoustic</strong> to a <strong>one-man band, DJ or karaoke</strong>, I’ll help you find the right fit for your event.
