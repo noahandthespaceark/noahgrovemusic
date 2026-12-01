@@ -41,7 +41,13 @@
     if (!link) return;
     const href = link.getAttribute("href") || "";
     const label = (link.textContent || link.getAttribute("aria-label") || href).trim().slice(0, 160);
-    if (/paypal|venmo|cash\s*app|square|checkout|tip|support/i.test(label + " " + href)) {
+    if (link.id === 'open-calculator' || /cost-calculator/.test(href)) {
+      track("booking_estimate_opened", { objectType: "booking" });
+    } else if (href.startsWith('mailto:noah@noahgrove.com')) {
+      track("booking_contact_click", { objectType: "booking" });
+    } else if (/^https:\/\/spaceark\.noahgrove\.com(?:[/?#]|$)/.test(href)) {
+      track("livestream_visit", { objectType: "livestream", objectId: "spaceark" });
+    } else if (/paypal|venmo|cash\s*app|square|checkout|tip|support/i.test(label + " " + href)) {
       track("support_click", { objectType: "support", objectId: href, objectTitle: label });
     } else if (/youtube|instagram|facebook|tiktok|spotify|apple|bandcamp/i.test(href)) {
       track("outbound_click", { objectType: "outbound", objectId: href, objectTitle: label });
