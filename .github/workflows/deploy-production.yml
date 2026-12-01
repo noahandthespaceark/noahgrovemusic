@@ -38,10 +38,6 @@ jobs:
           fi
       - name: Deploy website
         run: npm run deploy -- --branch main
-      - name: Inspect previous-month Durable Object usage (read-only)
-        run: node scripts/durable-object-usage.mjs
-      - name: Deploy hibernating tip notification service
-        run: npx --yes wrangler@4.84.1 deploy --config tip-push-worker/wrangler.toml
       - name: Verify live quote configuration (no secret values)
         run: |
           node --input-type=module <<'JS'
