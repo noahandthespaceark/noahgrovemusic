@@ -92,3 +92,32 @@ jobs:
             assert(passed);
           }
           JS
+
+      - name: Verify imported calendar duplicates are collapsed
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {collapseImportedPlaceholders} from './functions/calendar.js';
+          let verified=false;
+          for(let attempt=0;attempt<12;attempt++){
+            const raw=await (await fetch('https://timebrain.pages.dev/api/public/gigs?verify='+Date.now())).json();
+            const live=await (await fetch('https://www.noahgrove.com/calendar?verify='+Date.now())).json();
+            assert.equal(raw.source,'timebrain');assert.equal(live.source,'timebrain');
+            const kept=collapseImportedPlaceholders(raw.events);
+            const keptIds=new Set(kept.map(e=>e.uid));
+            const removed=raw.events.filter(e=>!keptIds.has(e.uid));
+            const visible=new Map(live.events.map(e=>[e.uid,e]));
+            if(removed.every(e=>!visible.has(e.uid))){
+              const now=Date.now();
+              for(const expected of kept.filter(e=>Date.parse(e.end||e.start)>=now)){
+                assert(visible.has(expected.uid),'Missing calendar event '+expected.uid);
+                assert.equal(visible.get(expected.uid).start,expected.start);
+                assert.equal(visible.get(expected.uid).end,expected.end||expected.start);
+              }
+              console.log('Live calendar verified: '+removed.length+' redundant imported placeholder(s) collapsed; real event times retained.');
+              verified=true;break;
+            }
+            await new Promise(resolve=>setTimeout(resolve,5000));
+          }
+          assert(verified,'Duplicate calendar imports remain visible');
+          JS
