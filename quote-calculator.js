@@ -1,4 +1,4 @@
-import {coreCosts} from './quote-pricing.js?v=quote-2';
+import {coreCosts} from './quote-pricing.js?v=quote-3';
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 const selection=()=>({hours:Number(document.querySelector('[name="hours"]:checked').value),songCount:Number($('songs').value||0),setups:Number(document.querySelector('[name="setups"]:checked').value)});
 let version=0,controller=null,routeTimer,searchTimer,searchController,searchVersion=0,session=crypto.randomUUID(),sending=false;

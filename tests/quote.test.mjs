@@ -14,8 +14,8 @@ import {onRequestPost as send} from '../functions/api/send-quote.js';
 const env={GOOGLE_MAPS_API_KEY:'private-key',QUOTE_TRAVEL_ORIGIN:'private-origin',RESEND_API_KEY:'mail-secret',QUOTE_TO_EMAIL:'host@example.test',QUOTE_FROM_EMAIL:'quotes@example.test'};
 const request=(path,body)=>new Request('https://www.noahgrove.com/api/'+path,{method:'POST',headers:{origin:'https://www.noahgrove.com','cf-connecting-ip':crypto.randomUUID()},body:typeof body==='string'?body:JSON.stringify(body)});
 async function mocked(fn,run){const before=globalThis.fetch;globalThis.fetch=fn;try{return await run();}finally{globalThis.fetch=before;}}
-test('published rates remain unchanged; invalid counts cannot produce a price',()=>{
-  assert.deepEqual(coreCosts({hours:2,songCount:3,setups:2}),{performance:600,songs:50,setupsCost:100,subtotal:750});
+test('requested hourly rates apply; invalid counts cannot produce a price',()=>{
+  assert.deepEqual(coreCosts({hours:2,songCount:3,setups:2}),{performance:550,songs:50,setupsCost:100,subtotal:700});
   for(const hours of [0,6,-1,1.5,'<script>'])assert.throws(()=>coreCosts({hours}));
   assert.throws(()=>coreCosts({songCount:100}));assert.throws(()=>coreCosts({setups:4}));
 });
@@ -26,7 +26,7 @@ test('route distance is driving mileage, pricing is server-owned, private fields
     return Response.json({routes:[{distanceMeters:16093.44}]});
   },async()=>{
     const data=await estimate({hours:2,destination:'Public venue',travel:999,total:1},env);
-    assert.equal(data.travel,20);assert.equal(data.total,620);assert.equal(data.travelStatus,'ready');
+    assert.equal(data.travel,20);assert.equal(data.total,570);assert.equal(data.travelStatus,'ready');
     assert.doesNotMatch(JSON.stringify(data),/private-key|private-origin/);
   });
 });
@@ -34,7 +34,7 @@ test('missing configuration, no route, Google denial, timeout and malformed dist
   assert.equal((await estimate({destination:'A'},{})).total,null);
   assert.equal((await estimate({},env)).travelStatus,'missing_address');
   for(const response of [Response.json({routes:[]}),Response.json({routes:[{distanceMeters:'bad'}]}),new Response('secret upstream error',{status:403})]){
-    await mocked(async()=>response,async()=>{const d=await estimate({destination:'A'},env);assert.equal(d.travel,null);assert.equal(d.total,null);assert.equal(d.subtotal,600);});
+    await mocked(async()=>response,async()=>{const d=await estimate({destination:'A'},env);assert.equal(d.travel,null);assert.equal(d.total,null);assert.equal(d.subtotal,550);});
   }
   await mocked(async()=>{throw new Error('private-key');},async()=>{const d=await estimate({destination:'A'},env);assert.equal(d.code,'MAPS_UNAVAILABLE');assert.doesNotMatch(JSON.stringify(d),/private-key/);});
 });
@@ -82,8 +82,8 @@ test('email totals are recalculated and pending travel is labeled; confirmation 
     return Response.json({ok:true});
   },async()=>{
     const response=await send({request:request('send-quote',{fullName:'Test <person>',email:'person@example.test',phone:'5550100000',hours:2,destination:'Venue',total:1,travel:0,submissionId:'test'}),env:{...env,GOOGLE_MAPS_API_KEY:'',GIGDASHBOARD_POSSIBLE_CLIENTS_URL:'https://lead.example.test',GIGDASHBOARD_API_KEY:'lead-secret'}});
-    const d=await response.json();assert.equal(d.ok,true);assert.equal(d.customerConfirmation,false);assert.equal(d.estimate.total,null);assert.equal(d.estimate.subtotal,600);
-    assert.equal(calls.length,3);assert.match(calls[0].b.text,/Subtotal — travel not included: \$600/);assert.match(calls[0].b.html,/&lt;person&gt;/);
+    const d=await response.json();assert.equal(d.ok,true);assert.equal(d.customerConfirmation,false);assert.equal(d.estimate.total,null);assert.equal(d.estimate.subtotal,550);
+    assert.equal(calls.length,3);assert.match(calls[0].b.text,/Subtotal \(travel not included\): \$550/);assert.match(calls[0].b.html,/&lt;person&gt;/);
     assert.equal(calls[2].b.estimate.total,null);assert.equal(calls[2].b.estimate.travelStatus,'unavailable');
     assert.match(calls[0].options.headers['Idempotency-Key'],/^quote-admin-/);
   });
@@ -94,9 +94,9 @@ test('frontend ignores obsolete routes and reset cancels pending work',async()=>
   const context={document:{getElementById:node,querySelector:s=>({value:s.includes('hours')?'2':'1'}),querySelectorAll:()=>[]},crypto,Intl,Number,String,JSON,AbortController,AbortSignal,setTimeout,clearTimeout,fetch:()=>new Promise(resolve=>deferred.push(resolve))};
   vm.createContext(context);vm.runInContext(readFileSync('quote-calculator.js','utf8').replace(/^import .*;\n/,''),Object.assign(context,{coreCosts}));
   node('destination').value='New venue';vm.runInContext('invalidateTravel();calculate()',context);
-  deferred[1](Response.json({ok:true,...coreCosts(),travel:20,total:620,travelMeta:'New route'}));await new Promise(resolve=>setImmediate(resolve));
+  deferred[1](Response.json({ok:true,...coreCosts(),travel:20,total:570,travelMeta:'New route'}));await new Promise(resolve=>setImmediate(resolve));
   deferred[0](Response.json({ok:true,...coreCosts(),travel:999,total:1599,travelMeta:'Old route'}));await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(node('grandTotal').textContent,'$620');assert.equal(node('travelMeta').textContent,'New route');
+  assert.equal(node('grandTotal').textContent,'$570');assert.equal(node('travelMeta').textContent,'New route');
 });
 test('provider diagnostics distinguish disabled services, invalid keys, restriction failures and quota without leaking raw details',async()=>{
   for(const reason of ['SERVICE_DISABLED','API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','QUOTA_EXCEEDED']){
@@ -169,6 +169,6 @@ test('venue and route calls succeed under a Workers-style fetch that rejects uns
   },async()=>{
     const venue=await places({request:new Request('https://www.noahgrove.com/api/quote-locations?q=Venue'),env});
     assert.equal((await venue.json()).suggestions[0].id,'venue');
-    const price=await estimate({destination:'Venue'},env);assert.equal(price.travelStatus,'ready');assert.equal(price.total,620);
+    const price=await estimate({destination:'Venue'},env);assert.equal(price.travelStatus,'ready');assert.equal(price.total,570);
   });
 });

@@ -38,6 +38,10 @@ jobs:
           fi
       - name: Deploy website
         run: npm run deploy -- --branch main
+      - name: Inspect previous-month Durable Object usage (read-only)
+        run: node scripts/durable-object-usage.mjs
+      - name: Deploy hibernating tip notification service
+        run: npx --yes wrangler@4.84.1 deploy --config tip-push-worker/wrangler.toml
       - name: Verify live quote configuration (no secret values)
         run: |
           node --input-type=module <<'JS'
@@ -54,7 +58,10 @@ jobs:
               const res2=await fetch('https://www.noahgrove.com/api/quote-config?verify='+Date.now());
               const config=await res2.json();
               if(res2.ok&&config.version==='quote-2'&&typeof config.emailConfigured==='boolean'){
-                console.log('Quote readiness:',config);verified=true;break;
+                console.log('Quote readiness:',config);
+                const pricing=await (await fetch('https://www.noahgrove.com/quote-pricing.js?verify='+Date.now())).text();
+                if(!pricing.includes('1:400,2:550,3:700,4:900,5:1100'))throw new Error('Published prices are stale');
+                console.log('All five published hourly rates verified.');verified=true;break;
               }
             }catch{}
             console.log('Waiting for quote endpoint propagation.');
