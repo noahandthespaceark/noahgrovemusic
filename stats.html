@@ -69,7 +69,7 @@
     function showNotice(text){ $('notice').textContent = text; $('notice').classList.remove('hidden'); }
     function render(data){
       const s = data.summary || {};
-      $('cards').innerHTML = card('Page views', s.page_views) + card('Visitors', s.visitors) + card('Sessions', s.sessions) + card('Tips', moneyFmt.format(Number(s.tip_total||0)), s.tip_count ? `${fmt.format(s.tip_count)} tip(s)` : '') + card('Merch', moneyFmt.format(Number(s.merch_total||0)), s.merch_count ? `${fmt.format(s.merch_count)} sale(s)` : '') + card('Downloads', s.song_downloads) + card('YouTube plays', s.youtube_plays);
+      $('cards').innerHTML = card('Page views', s.page_views) + card('Visitors', s.visitors) + card('Sessions', s.sessions) + card('Tips', moneyFmt.format(Number(s.tip_total||0)), s.tip_count ? `${fmt.format(s.tip_count)} tip(s)` : '') + card('Merch', moneyFmt.format(Number(s.merch_total||0)), s.merch_count ? `${fmt.format(s.merch_count)} sale(s)` : '') + card('Downloads', s.song_downloads) + card('YouTube plays', s.youtube_plays) + card('Estimate opens', s.booking_estimate_opens) + card('Booking email clicks', s.booking_contact_clicks) + card('Quote requests', s.booking_quote_requests, 'Accepted for email delivery, not confirmed bookings');
       chart(data.visitsByDay || []);
       commerceChart(data.commerceByDay || []);
       $('commerceSources').innerHTML = table(data.commerceBySource, ['source','tip_count','tip_total','merch_count','merch_total','total'], { tip_count:'Tips', tip_total:'Tip $', merch_count:'Merch sales', merch_total:'Merch $', total:'Total $' });

@@ -121,6 +121,8 @@ $('bookNowBtn').addEventListener('click',async()=>{
     const data=await api('/api/send-quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(45000)});
     submission.delivered=true;
     submission.reference=data.reference;
+    // Analytics is optional and never changes a successful quote response.
+    try{window.NoahStats?.track('booking_quote_accepted',{objectType:'booking'});}catch{}
     if(data.estimate){version++;controller?.abort();result=data.estimate;render(result);}
     const reference=data.reference?` Reference: ${data.reference}.`:'';
     hint((data.customerConfirmation===false?'Your request was accepted for email to Noah, but your confirmation could not be confirmed. Please do not resubmit.':'Your request and confirmation were accepted for email delivery. Check your inbox or spam folder. This does not reserve your date.')+reference);
