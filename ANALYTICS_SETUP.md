@@ -68,3 +68,11 @@ For SetBliss request-page tips and merch to appear in this noahgrove.com stats p
 3. In SetBliss, set `MAIN_STATS_COMMERCE_URL` to `https://noahgrove.com`.
 
 The main site exposes `POST /api/record-commerce-event`, protected by `COMMERCE_TRACKING_SECRET`, for SetBliss to report completed request-page tips and merch sales.
+
+## Booking interest
+
+The existing dashboard now includes estimate opens, booking email-link clicks, and quote requests accepted for email delivery. The private AI aggregate endpoint returns these as `booking_estimate_opens`, `booking_contact_clicks`, and `booking_quote_requests` in `summary`.
+
+These are browser-observed actions, not confirmed bookings or revenue. Email-link clicks do not prove an email was sent, and privacy tools can prevent analytics from being recorded. Quote-request tracking runs only after the form receives a successful response and adds no customer name, email, phone number, or event notes to the event payload. Failed analytics never prevents the quote confirmation from appearing.
+
+Compare booking interest with Search Console impressions and clicks for relevant service searches. The December 2, 2026 Search Console baseline was recorded separately before assessing the new homepage content; historical query reports are incomplete for privacy-protected searches.

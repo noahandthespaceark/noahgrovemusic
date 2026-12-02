@@ -16,6 +16,9 @@ export async function onRequestGet({ request, env }) {
     const [summary, visitsByDay, topPages, referrers, devices, countries, songs, downloads, youtube, commerceSummary, commerceByDay, commerceBySource, commerceRecent, recent] = await Promise.all([
       first(db, `SELECT COUNT(*) events, COUNT(DISTINCT visitor_id) visitors, COUNT(DISTINCT session_id) sessions,
         SUM(CASE WHEN event_type='page_view' THEN 1 ELSE 0 END) page_views,
+        SUM(CASE WHEN event_type='booking_estimate_opened' THEN 1 ELSE 0 END) booking_estimate_opens,
+        SUM(CASE WHEN event_type='booking_contact_click' THEN 1 ELSE 0 END) booking_contact_clicks,
+        SUM(CASE WHEN event_type='booking_quote_accepted' THEN 1 ELSE 0 END) booking_quote_requests,
         SUM(CASE WHEN event_type='song_play' THEN 1 ELSE 0 END) song_plays,
         SUM(CASE WHEN event_type='song_download' THEN 1 ELSE 0 END) song_downloads,
         SUM(CASE WHEN event_type='youtube_play' THEN 1 ELSE 0 END) youtube_plays,

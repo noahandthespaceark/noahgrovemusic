@@ -103,3 +103,6 @@
 /api/outreach
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/404.html
+  X-Robots-Tag: noindex, follow
