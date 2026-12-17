@@ -12,8 +12,21 @@ test('AI endpoints reject missing credentials',async()=>{
 });
 
 test('AI shows read returns bounded future public gig fields',async()=>{
-  const original=globalThis.fetch;globalThis.fetch=async()=>new Response(JSON.stringify({ok:true,source:'timebrain',events:[{id:'g1',title:'Public Show',location:'Venue',description:'Live music',url:'https://example.com',start:new Date(Date.now()+3600000).toISOString(),end:new Date(Date.now()+7200000).toISOString()}]}),{status:200});
-  try{const response=await showsRead({request:request('/api/ai/shows?limit=1'),env:{NOAHGROVEMUSIC_AI_TOKEN:'ai-secret'}});assert.equal(response.status,200);const body=await response.json();assert.equal(body.events.length,1);assert.equal(body.events[0].title,'Public Show');}
+  const original=globalThis.fetch;
+  const start=new Date(Date.now()+3600000).toISOString();
+  const end=new Date(Date.now()+7200000).toISOString();
+  globalThis.fetch=async()=>Response.json({ok:true,source:'timebrain',events:[
+    {id:'private',title:'Private event',public:false,private:true,location:'private venue',description:'private notes',start,end},
+    {id:'g1',title:'Public Show',public:true,location:'Venue',description:'internal notes',start,end}
+  ]});
+  try{
+    const response=await showsRead({request:request('/api/ai/shows?limit=1'),env:{NOAHGROVEMUSIC_AI_TOKEN:'ai-secret'}});
+    assert.equal(response.status,200);
+    const body=await response.json();
+    assert.equal(body.events.length,1);
+    assert.equal(body.events[0].title,'Public Show');
+    assert.equal(body.events[0].description,undefined);
+  }
   finally{globalThis.fetch=original}
 });
 
