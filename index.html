@@ -5333,7 +5333,7 @@
         "VERSION:2.0",
         "PRODID:-//Noah Grove Music//Upcoming Shows//EN",
         "BEGIN:VEVENT",
-        `UID:${event.uid || `${Date.now()}@noahgrove.com`}`,
+        `UID:${event.occurrence_id || event.uid || `${Date.now()}@noahgrove.com`}`,
         `DTSTAMP:${format(new Date().toISOString())}`,
         `DTSTART:${format(event.start)}`,
         `DTEND:${format(event.end || event.start)}`,

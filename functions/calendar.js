@@ -46,6 +46,7 @@ function cleanEvent(event = {}) {
   const privateEvent = isPrivateEvent(event);
   return {
     uid: String(event.uid || event.id || ""),
+    occurrence_id: String(event.occurrence_id || event.uid || event.id || ""),
     title: String(event.title || "Noah Grove Music"),
     location: privateEvent ? sanitizePrivateLocation(event.location) : String(event.location || ""),
     start: String(event.start || ""),
